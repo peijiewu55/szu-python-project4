@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6ecd7">
+  <title>拾影 · 照片手札</title>
+  <link rel="stylesheet" href="/static/album.css?v=3">
+  <script id="state" type="application/json"><!--STATE--></script>
+  <script src="/static/album.js?v=3" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.4"/><path d="m15.5 15.5 6 6"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M2 7h4l2-3h8l2 3h4v13H2Z"/><circle cx="12" cy="13" r="4.3"/><path d="M18 10h1"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C.5 8 11 5 21 3c-1 10-1 19-16 16Zm-2 3 13-13m-6 6v-4m1 3h4"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M5 8V3h14v5M5 16v5h14v-5m1-6c7 5-8 9-18 4m5-2-5 2 3 4"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3v.2"/></symbol>
+</svg>
+<div class="book">
+  <header>
+    <h1><a href="/" aria-label="拾影，返回照片手札"><span class="art brand" aria-hidden="true"></span><span class="latin">SHIYING</span></a></h1>
+    <div class="rule"></div>
+    <button type="button" id="random" title="按下快门，随机看一张" aria-label="随机看一张"><span class="art camera"></span><span class="art seal"></span></button>
+  </header>
+  <form id="search" method="post" action="/">
+    <label class="field"><svg><use href="#i-search"/></svg>
+      <input type="search" aria-label="英文描述" name="q" placeholder="输入英文描述" maxlength="500" required>
+    </label>
+    <button class="solid" type="submit">文搜图</button>
+    <button type="button" id="upload" title="选择图片，查找匹配的文字"><svg><use href="#i-photo"/></svg>图搜文</button>
+    <input type="file" hidden id="file" accept="image/*">
+  </form>
+  <p id="status" role="status" hidden></p>
+  <section class="rail" aria-label="手札导航">
+    <h2 id="heading">照片手札</h2>
+    <div class="rule"></div>
+    <button id="reset" hidden title="放回原位" aria-label="放回原位"><svg><use href="#i-restore"/></svg></button>
+    <button id="shelf"><span class="art ginkgo"></span>叶子书签<span id="count"></span></button>
+    <button id="return" hidden><svg><use href="#i-arrow"/></svg><span>返回手札</span></button>
+    <button id="help" aria-label="手札玩法" title="手札玩法"><svg><use href="#i-help"/></svg></button>
+  </section>
+  <div id="results" hidden>
+    <div class="summary"><img id="preview" alt="本次查询图片" hidden><div><strong id="best"></strong><p id="match"></p></div></div>
+    <details><summary>查看相似度图</summary><div class="chart"><img id="graph" alt="按余弦相似度降序排列，横轴是原始照片编号"></div></details>
+  </div>
+  <main id="album" aria-labelledby="heading"></main>
+  <div id="empty" hidden><span class="art ginkgo"></span><h3>还没有夹入书签</h3><p>轻点照片右下角的小叶子，把喜欢的照片收在这里。</p><button class="solid" id="browse">去翻手札</button></div>
+  <footer><span class="rule"></span><button id="top">回到卷首 ↑</button><span class="rule"></span></footer>
+</div>
+<template id="print">
+  <article class="slot">
+    <div class="print">
+      <button class="open">
+        <span class="mount"><img draggable="false" alt=""></span>
+        <span class="caption"></span>
+      </button>
+      <span class="fastener" aria-hidden="true"></span>
+      <button class="save"><svg><use href="#i-leaf"/></svg><span class="art ginkgo"></span></button>
+    </div>
+  </article>
+</template>
+<dialog id="viewer" aria-labelledby="title">
+  <div class="reader">
+    <div class="bar"><span id="number"></span><button class="close" aria-label="关闭照片"><svg><use href="#i-close"/></svg></button></div>
+    <div class="turn">
+      <div class="faces">
+        <div class="front"><img id="full" alt=""><h3 id="title"></h3></div>
+        <div class="back" aria-hidden="true"><span class="art stamp"></span><span class="art seal"></span><h3>POST CARD</h3><p lang="en" id="caption"></p><small lang="en" id="story"></small></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="previous" aria-label="上一张"><svg><use href="#i-arrow"/></svg></button>
+      <button id="flip"><svg><use href="#i-flip"/></svg><span>翻到背面</span></button>
+      <button id="keep"><svg><use href="#i-leaf"/></svg><span>夹入书签</span></button>
+      <button id="next" aria-label="下一张"><svg><use href="#i-arrow"/></svg></button>
+    </div>
+  </div>
+</dialog>
+<dialog id="instructions">
+  <button class="close" aria-label="关闭玩法"><svg><use href="#i-close"/></svg></button>
+  <span class="art fern"></span>
+  <h2>手札玩法</h2>
+  <p>轻点照片看原图，翻到背面读英文说明。用左右方向键翻看，按 Esc 收起。</p>
+  <p>照片、邮票和花叶都能拖到手札两侧。触屏上从题字拖动照片，直接拖动小物件。点回转箭头让它们复位。</p>
+  <p>点照片右下角的叶子夹入书签。书签保存在此浏览器，点「叶子书签」随时翻阅。</p>
+  <p>试试按一下页首的老相机，随机翻到一张照片。</p>
+  <p>输入英文短语（如 a panda）找照片，或点「图搜文」上传图片查找说明。也可以把图片拖到页面上。</p>
+</dialog>
+<div id="drop" hidden>松手，放入照片</div>
+<div id="toast" role="status"></div>
+</body>
+</html>
+
